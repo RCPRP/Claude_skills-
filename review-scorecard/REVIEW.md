@@ -1,22 +1,20 @@
-# Review rules: Connect the Dots
+# Review rules: example web app
 
-Drawn from the team operating manual (CLAUDE.md) of the Connect the Dots project.
+An example of repo-specific rules for a web app with user accounts. Copy it and replace the rules with your own.
 
 ## Always check
-- **Under-18 users:** no code path lets a user under 18 use the product, store data or see the leaderboard until verifiable parental consent exists. Age confirmation must be a real gate, not a default.
-- **Responsible AI:** choices in scenarios are judged, never personality, mental health or "employability". Reflections are private by default.
-- **Leaderboards:** cohort-level and opt-in only. No per-student ranking shown publicly, no shaming.
-- **Session cap:** sessions are capped at about 20 minutes. No infinite feeds, no endless streaks or replays.
-- **Content is data:** scenarios, rubrics and coach questions live in versioned JSON or Markdown, not hard-coded in UI code.
-- **Personal data (DPDP Act 2023):** collect the minimum. Deleting a user's data must really delete it, everywhere it is stored.
+- **Age and consent:** no sign-up path can skip a required age or consent step.
+- **Personal data:** collect the minimum. Deleting an account must delete its data everywhere it is stored.
+- **Access rules:** users can read and change only their own data; admin-only data stays admin-only.
 - **Escaping:** user text and shared data are escaped before they are rendered as HTML.
-- **Cost guard:** LLM and infrastructure cost must stay within about ₹250 per student per year. Flag new per-request model calls or media generation per student.
-- **Low ops:** no new servers or custom per-college code. Prefer managed services.
+- **Content is data:** product copy and configurable content live in data files, not hard-coded in UI code.
+- **Cost guard:** flag new model or third-party API calls that run on every user action.
+- **Low ops:** no new servers. Prefer managed services.
 
 ## Skip
-- `docs/ideation/**` (raw notes)
+- `docs/notes/**`
 - `**/*.lock`
-- `media/**/*.mp4` and other generated media
+- Generated media
 
 ## Nits
 - Report at most 5 Low-severity issues.

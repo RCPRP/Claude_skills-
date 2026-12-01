@@ -90,7 +90,7 @@ A failed or cut-off run has no verdict line, so this fails the job too.
     path/to/review-scorecard/scripts/run-with-logs.sh 12 --gate .review/gate-rules.md
     MODEL=opus path/to/review-scorecard/scripts/run-with-logs.sh 12      # pick the model
 
-It saves `review-runs/<timestamp>/` with `run.jsonl` (every step), `debug.log` (Claude Code's internal log), `scorecard.md`, `trace.txt` (a readable step list) and `stderr.txt`. It exits 0 only on `VERDICT: PASS`. To read any saved run again: `python3 scripts/trace.py review-runs/<timestamp>/run.jsonl`. See `runs/2026-12-01-pr1-rules-gate/` for a real example. The logs contain your code: add `review-runs/` to `.gitignore` and don't share them publicly.
+It saves `review-runs/<timestamp>/` with `run.jsonl` (every step), `debug.log` (Claude Code's internal log), `scorecard.md`, `trace.txt` (a readable step list) and `stderr.txt`. It exits 0 only on `VERDICT: PASS`. To read any saved run again: `python3 scripts/trace.py review-runs/<timestamp>/run.jsonl`. The logs contain your code: add `review-runs/` to `.gitignore` and don't share them publicly.
 
 **Or add the flags yourself:**
 
@@ -106,6 +106,5 @@ It saves `review-runs/<timestamp>/` with `run.jsonl` (every step), `debug.log` (
 - `templates/custom-rules.md`, `templates/gate-rules.md`: templates for the `--rules` and `--gate` files.
 - `scripts/run-with-logs.sh`: runs the review headless and keeps every log in `review-runs/<timestamp>/`.
 - `scripts/trace.py`: turns a run's `run.jsonl` into a readable step list with time, cost and the verdict.
-- `runs/2026-12-01-pr1-rules-gate/`: an example run with a rules file and an 8/10 gate: the files used, the report and the trace.
 - `RUN_STEPS.md`: step-by-step instructions.
 - `README.md`: this guide.

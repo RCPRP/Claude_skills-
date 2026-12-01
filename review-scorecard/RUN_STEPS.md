@@ -37,7 +37,7 @@ claude -p "/review-scorecard 12" --model haiku --max-turns 60 \
 
 ## Add repo rules (optional, once per repo)
 1. Copy the template: `cp .claude/skills/review-scorecard/REVIEW.md.example REVIEW.md`
-2. Edit `REVIEW.md` for your repo. Start from the real example in this folder if your repo follows similar rules.
+2. Edit `REVIEW.md` for your repo. Start from `REVIEW.md` in this folder, an example for a web app with user accounts.
 3. Commit it so the team uses the same rules: `git add REVIEW.md && git commit -m "Add review rules"`
 
 ## Change the gate
@@ -71,7 +71,7 @@ A run that fails or is cut off has no verdict line, so the job fails too.
 3. To read a saved run again: `python3 path/to/review-scorecard/scripts/trace.py review-runs/<timestamp>/run.jsonl`
 4. Runs you started without the script are still saved by Claude Code: `ls -t ~/.claude/projects/<repo-path-with-dashes>/*.jsonl | head -1` is the newest. The `/code-review` agent's log is in `<session-id>/subagents/`.
 
-The logs contain your code and diffs. Add `review-runs/` to `.gitignore` and don't share them publicly. `runs/2026-12-01-pr1-rules-gate/` shows a real example with the logs summarised.
+The logs contain your code and diffs. Add `review-runs/` to `.gitignore` and don't share them publicly.
 
 ## Troubleshooting
 - **Silent for minutes:** normal with `claude -p`. Use `haiku` for speed.
