@@ -57,6 +57,27 @@ tail -n 1 scorecard.md | grep -qx "VERDICT: PASS" || { echo "Review gate: GATING
 ```
 A run that fails or is cut off has no verdict line, so the job fails too.
 
+## See the logs of any run
+1. Run the review with the logging script, from the repo you want to review:
+   ```bash
+   ~/.claude/skills/review-scorecard/scripts/run-with-logs.sh 12 --rules .review/custom-rules.md --gate .review/gate-rules.md
+   ```
+   Put `MODEL=haiku` or `MODEL=opus` in front to pick the model.
+2. Open the folder it prints, `review-runs/<timestamp>/`:
+   - `trace.txt`: every step in order. Steps marked `↳` ran inside the `/code-review` agent. Time, turns, cost, permission denials and the verdict are at the end.
+   - `run.jsonl`: the full step-by-step log, one JSON line per event.
+   - `debug.log`: Claude Code's internal log: startup, permissions, skill loading, MCP and API calls.
+   - `scorecard.md`: the report.
+3. To read a saved run again: `python3 ~/.claude/skills/review-scorecard/scripts/trace.py review-runs/<timestamp>/run.jsonl`
+4. Runs started without the script are still saved by Claude Code:
+   - The newest run: `ls -t ~/.claude/projects/<repo-path-with-dashes>/*.jsonl | head -1`. The folder name is the repo's full path with `/` replaced by `-`.
+   - The `/code-review` agent's own log: `<session-id>/subagents/agent-*.jsonl`, with a `.meta.json` giving its type and model.
+5. Things worth checking in `debug.log`:
+   - `grep -i "permission" debug.log`: which `--allowedTools` entries were applied or ignored. In permission mode "auto", entries that would skip the safety checker (such as `Agent` or `Bash(node --check:*)`) are ignored, and those calls go through the checker instead.
+   - `grep -i "skills" debug.log`: which skill folders were loaded.
+
+The logs contain your code and diffs. Add `review-runs/` to `.gitignore` and don't share them publicly.
+
 ## Troubleshooting
 - **Silent for minutes:** normal with `claude -p`. Use `haiku` for speed.
 - **"Nothing to review":** the branch matches the default branch and nothing is uncommitted. Give a PR number instead.
