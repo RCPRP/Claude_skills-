@@ -1,0 +1,65 @@
+# How to run review-scorecard, step by step
+
+## Before you start (once)
+1. Install Claude Code and sign in: run `claude` in a terminal and complete the login.
+2. For GitHub PR numbers, install and sign in to the GitHub CLI:
+   - macOS: `brew install gh`
+   - then `gh auth login` (choose GitHub.com, HTTPS, log in with a browser)
+   - check with `gh auth status`
+3. Install the skill for every repo:
+   ```bash
+   mkdir -p ~/.claude/skills/review-scorecard
+   cp SKILL.md README.md REVIEW.md.example ~/.claude/skills/review-scorecard/
+   ```
+   Or for one repo only, copy the folder to `<repo>/.claude/skills/review-scorecard/`.
+
+## Run a review on a PR (interactive)
+1. Open a terminal in the repo folder: `cd ~/your-repo`
+2. Start Claude Code: `claude`
+3. Type `/review-scorecard 12` (replace 12 with the PR number) and press Enter.
+4. Wait for the scorecard. The last line is `VERDICT: PASS` or `VERDICT: GATING_REQUIRED`.
+
+Other targets: `/review-scorecard` (current branch), `/review-scorecard feature/x` (a branch), `/review-scorecard --staged` (before committing), `/review-scorecard high 12` (deeper review).
+
+## Run a review on a PR (headless, saved to a file)
+From the repo folder, in a plain terminal:
+```bash
+claude -p "/review-scorecard 12" --model haiku --max-turns 60 \
+  --allowedTools "Skill" "Read" "Grep" "Glob" "Write" \
+    "Bash(git diff:*)" "Bash(git log:*)" "Bash(git symbolic-ref:*)" "Bash(git rev-parse:*)" \
+    "Bash(gh pr diff:*)" "Bash(gh pr view:*)" \
+    "Bash(node --check:*)" "Bash(python3:*)" "Bash(bash -n:*)" \
+  > scorecard.md
+```
+- Takes about 5 minutes with `haiku`. The terminal stays quiet until it finishes.
+- Read the result: `cat scorecard.md`
+- Check the verdict: `tail -n 1 scorecard.md`
+
+## Add repo rules (optional, once per repo)
+1. Copy the template: `cp .claude/skills/review-scorecard/REVIEW.md.example REVIEW.md`
+2. Edit `REVIEW.md` for your repo. Start from the real example in this folder if your repo follows similar rules.
+3. Commit it so the team uses the same rules: `git add REVIEW.md && git commit -m "Add review rules"`
+
+## Change the gate
+Edit the `## Gate` section of `REVIEW.md`:
+- `Security, Bugs, Compliance minimum` (default 6)
+- `Overall minimum` (default 7.0)
+Rules that always apply, whatever the file says: any High issue, a syntax failure, or a secret in added lines.
+
+## Use the verdict in CI
+```bash
+claude -p "/review-scorecard $PR_NUMBER" --model haiku --max-turns 60 \
+  --allowedTools "Skill" "Read" "Grep" "Glob" "Write" \
+    "Bash(git diff:*)" "Bash(git log:*)" "Bash(git symbolic-ref:*)" "Bash(git rev-parse:*)" \
+    "Bash(gh pr diff:*)" "Bash(gh pr view:*)" \
+    "Bash(node --check:*)" "Bash(python3:*)" "Bash(bash -n:*)" > scorecard.md
+tail -n 1 scorecard.md | grep -qx "VERDICT: PASS" || { echo "Review gate: GATING_REQUIRED"; exit 1; }
+```
+A run that fails or is cut off has no verdict line, so the job fails too.
+
+## Troubleshooting
+- **Silent for minutes:** normal with `claude -p`. Use `haiku` for speed.
+- **"Nothing to review":** the branch matches the default branch and nothing is uncommitted. Give a PR number instead.
+- **A check says "not run":** add the tool to `--allowedTools`.
+- **Fails at the PR step:** `gh` is not installed or signed in. Run `gh auth login`.
+- **Command not found in Claude Code:** check the file is at `~/.claude/skills/review-scorecard/SKILL.md`, then start a new session.
