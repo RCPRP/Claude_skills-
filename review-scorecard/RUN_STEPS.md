@@ -57,6 +57,22 @@ tail -n 1 scorecard.md | grep -qx "VERDICT: PASS" || { echo "Review gate: GATING
 ```
 A run that fails or is cut off has no verdict line, so the job fails too.
 
+## See the logs of any run
+1. Run the review with the logging script, from the repo you want to review:
+   ```bash
+   path/to/review-scorecard/scripts/run-with-logs.sh 12 --rules .review/custom-rules.md --gate .review/gate-rules.md
+   ```
+   Set `MODEL=haiku` or `MODEL=opus` in front to pick the model.
+2. Open the folder it prints, `review-runs/<timestamp>/`:
+   - `trace.txt`: every step in order. Steps marked `↳` ran inside the `/code-review` agent. Time, turns, cost, permission denials and the verdict are at the end.
+   - `run.jsonl`: the full step-by-step log, one JSON line per event.
+   - `debug.log`: Claude Code's internal log: startup, permissions, skill loading, MCP and API calls.
+   - `scorecard.md`: the report.
+3. To read a saved run again: `python3 path/to/review-scorecard/scripts/trace.py review-runs/<timestamp>/run.jsonl`
+4. Runs you started without the script are still saved by Claude Code: `ls -t ~/.claude/projects/<repo-path-with-dashes>/*.jsonl | head -1` is the newest. The `/code-review` agent's log is in `<session-id>/subagents/`.
+
+The logs contain your code and diffs. Add `review-runs/` to `.gitignore` and don't share them publicly. `runs/2026-12-01-pr1-rules-gate/` shows a real example with the logs summarised.
+
 ## Troubleshooting
 - **Silent for minutes:** normal with `claude -p`. Use `haiku` for speed.
 - **"Nothing to review":** the branch matches the default branch and nothing is uncommitted. Give a PR number instead.
